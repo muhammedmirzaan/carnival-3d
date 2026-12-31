@@ -1,0 +1,345 @@
+:root {
+  --bg-twilight: #120d21;
+  --cream: rgba(255, 248, 238, 0.94);
+  --cream-border: rgba(244, 198, 134, 0.55);
+  --ink: #2c1e2a;
+  --rose-accent: #c9647a;
+  --gold-accent: #f3c26b;
+  --glass-bg: rgba(24, 17, 38, 0.56);
+  --glass-border: rgba(255, 217, 166, 0.24);
+  --text-light: rgba(255, 246, 235, 0.92);
+  --text-muted: rgba(255, 228, 206, 0.58);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-twilight);
+  color: var(--text-light);
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+#canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+/* Soft twilight vignette for cinematic intimacy */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 56%,
+    rgba(12, 8, 22, 0.42) 100%
+  );
+}
+
+/* Header & subtle chapter indicator */
+.scene-header {
+  position: fixed;
+  top: 22px;
+  left: 26px;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.scene-title {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(255, 240, 218, 0.92);
+  text-shadow: 0 2px 16px rgba(15, 8, 28, 0.7), 0 0 24px rgba(243, 194, 107, 0.25);
+}
+
+.scene-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.chapter-dot {
+  transition: color 0.4s ease, text-shadow 0.4s ease;
+}
+
+.chapter-dot.active {
+  color: var(--gold-accent);
+  text-shadow: 0 0 12px rgba(243, 194, 107, 0.55);
+}
+
+.chapter-sep {
+  opacity: 0.4;
+}
+
+/* Overlay container for projected speech bubble */
+#dialogue-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Warm rounded speech bubble with pointer tail */
+.speech-bubble {
+  --tail-offset: 0px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  max-width: min(300px, calc(100vw - 44px));
+  min-width: 140px;
+  padding: 13px 18px 14px;
+  border-radius: 20px;
+  background: var(--cream);
+  border: 1.5px solid var(--cream-border);
+  box-shadow:
+    0 14px 36px rgba(10, 5, 22, 0.42),
+    0 2px 8px rgba(243, 194, 107, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(-9999px, -9999px, 0) scale(0.92);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.34s ease;
+  will-change: transform, opacity;
+}
+
+.speech-bubble.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Pointer tail border layer */
+.speech-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: -11px;
+  left: calc(50% + var(--tail-offset));
+  transform: translateX(-50%);
+  border-width: 11px 10px 0 10px;
+  border-style: solid;
+  border-color: var(--cream-border) transparent transparent transparent;
+}
+
+/* Pointer tail inner fill layer */
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  left: calc(50% + var(--tail-offset));
+  transform: translateX(-50%);
+  border-width: 10px 9px 0 9px;
+  border-style: solid;
+  border-color: var(--cream) transparent transparent transparent;
+}
+
+.speaker-label {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rose-accent);
+}
+
+.dialogue-text {
+  font-size: 0.92rem;
+  line-height: 1.44;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: -0.005em;
+}
+
+/* Minimal bottom control bar */
+.control-bar {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 12px 34px rgba(8, 5, 18, 0.48),
+    inset 0 1px 0 rgba(255, 236, 210, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-light);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.16s ease,
+    opacity 0.2s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(255, 224, 180, 0.14);
+  border-color: rgba(255, 217, 166, 0.28);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--gold-accent);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, rgba(243, 194, 107, 0.92), rgba(226, 134, 128, 0.92));
+  color: #241422;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(235, 162, 114, 0.28);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #ffd27e, #ee9a93);
+  border-color: rgba(255, 240, 215, 0.6);
+  box-shadow: 0 6px 20px rgba(243, 194, 107, 0.36);
+}
+
+.btn-primary:disabled {
+  background: rgba(255, 228, 196, 0.18);
+  color: rgba(255, 240, 225, 0.52);
+  box-shadow: none;
+}
+
+.btn-camera.is-free {
+  background: rgba(201, 100, 122, 0.24);
+  border-color: rgba(255, 175, 190, 0.42);
+  color: #ffe3e9;
+}
+
+.btn-icon {
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+.control-divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 2px;
+  background: rgba(255, 224, 186, 0.18);
+}
+
+/* Gentle orbit hint when Free Orbit mode is active */
+.camera-hint {
+  position: fixed;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  pointer-events: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  color: rgba(255, 238, 218, 0.8);
+  background: rgba(20, 14, 34, 0.48);
+  border: 1px solid rgba(255, 218, 174, 0.16);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.camera-hint.is-visible {
+  opacity: 1;
+}
+
+@media (max-width: 640px) {
+  .scene-header {
+    top: 14px;
+    left: 16px;
+  }
+
+  .control-bar {
+    bottom: 14px;
+    gap: 3px;
+    padding: 5px 6px;
+    max-width: calc(100vw - 20px);
+    overflow-x: auto;
+  }
+
+  .btn {
+    padding: 7px 11px;
+    font-size: 0.76rem;
+    gap: 5px;
+  }
+
+  .speech-bubble {
+    max-width: min(255px, calc(100vw - 32px));
+    padding: 11px 14px 12px;
+  }
+
+  .dialogue-text {
+    font-size: 0.84rem;
+  }
+}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>First New Year Together — Carnival 3D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="canvas-container" aria-label="3D Twilight Carnival Scene"></div>
+
+    <!-- Subtle atmospheric title badge -->
+    <header class="scene-header" aria-hidden="true">
+      <div class="scene-title">First New Year Together</div>
+      <div class="scene-subtitle" id="chapter-indicator">
+        <span class="chapter-dot active" data-stop="entrance">Entrance</span>
+        <span class="chapter-sep">·</span>
+        <span class="chapter-dot" data-stop="ringToss">Ring Toss</span>
+        <span class="chapter-sep">·</span>
+        <span class="chapter-dot" data-stop="ferrisWheel">Ferris Wheel</span>
+      </div>
+    </header>
+
+    <!-- Speech bubble overlay (boy only) -->
+    <div id="dialogue-overlay" aria-live="polite" aria-atomic="true">
+      <div id="boy-bubble" class="speech-bubble" role="status">
+        <span id="boy-speaker-label" class="speaker-label">Leo</span>
+        <p id="boy-dialogue-text" class="dialogue-text"></p>
+      </div>
+    </div>
+
+    <!-- Minimal frosted control bar -->
+    <nav class="control-bar" aria-label="Story and camera controls">
+      <button id="btn-play" class="btn btn-primary" type="button">
+        <span class="btn-icon" aria-hidden="true">▶</span>
+        <span id="btn-play-label">Play Story</span>
+      </button>
+      <button id="btn-replay" class="btn" type="button" disabled>
+        <span class="btn-icon" aria-hidden="true">↻</span>
+        <span>Replay</span>
+      </button>
+      <button id="btn-reset" class="btn" type="button" disabled>
+        <span class="btn-icon" aria-hidden="true">↺</span>
+        <span>Reset</span>
+      </button>
+      <span class="control-divider" aria-hidden="true"></span>
+      <button
+        id="btn-camera"
+        class="btn btn-camera"
+        type="button"
+        aria-pressed="false"
+        title="Toggle between cinematic follow camera and free orbit camera"
+      >
+        <span class="btn-icon" aria-hidden="true">◎</span>
+        <span id="btn-camera-label">Camera: Follow</span>
+      </button>
+    </nav>
+
+    <div id="camera-hint" class="camera-hint" aria-hidden="true">
+      Drag to orbit · Scroll to zoom · Right-drag to pan
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
